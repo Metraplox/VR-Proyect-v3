@@ -20,4 +20,10 @@ public class MenuManager : MonoBehaviour
         Debug.Log("Botón 'Salir al Lobby' presionado. ¡Volviendo al Lobby!");
         SceneManager.LoadScene("MainMenu_Principal");
     }
+
+    public void SalirDelJuego()
+    {
+        Debug.Log("Saliendo de la aplicación...");
+        Application.Quit();
+    }
 }

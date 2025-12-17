@@ -29,7 +29,7 @@ public class MeditationZone : MonoBehaviour
 
     void Update()
     {
-        // SOLO si estamos esperando confirmación
+        // SOLO si estamos esperando confirmaciï¿½n
         if (isWaitingForExit)
         {
             // 1. Detectar Inputs de PC (Simulador)
@@ -41,7 +41,7 @@ public class MeditationZone : MonoBehaviour
             // Si cualquiera de los dos ocurre...
             if (pcInput || vrInput)
             {
-                Debug.Log("Confirmación recibida. Reiniciando actividad...");
+                // Debug.Log("Confirmacin recibida. Reiniciando actividad...");
                 StartCoroutine(ConfirmExitSequence());
             }
         }
@@ -57,23 +57,23 @@ public class MeditationZone : MonoBehaviour
         {
             InputDevice targetDevice = rightHandDevices[0];
 
-            // Preguntamos si el Gatillo (Trigger) está presionado
-            // El trigger es un valor float (0.0 a 1.0). Si es mayor a 0.5, está apretado.
+            // Preguntamos si el Gatillo (Trigger) estï¿½ presionado
+            // El trigger es un valor float (0.0 a 1.0). Si es mayor a 0.5, estï¿½ apretado.
             if (targetDevice.TryGetFeatureValue(CommonUsages.trigger, out float triggerValue))
             {
                 bool isPressedNow = triggerValue > 0.5f;
 
-                // Lógica de "WasPressedThisFrame" manual:
+                // Lï¿½gica de "WasPressedThisFrame" manual:
                 // Solo devolvemos True en el instante exacto en que pasa de soltado a presionado
                 if (isPressedNow && !wasVrTriggerPressed)
                 {
                     wasVrTriggerPressed = true;
-                    return true; // ¡Gatillazo detectado!
+                    return true; // ï¿½Gatillazo detectado!
                 }
 
                 if (!isPressedNow)
                 {
-                    wasVrTriggerPressed = false; // Ya soltó el botón
+                    wasVrTriggerPressed = false; // Ya soltï¿½ el botï¿½n
                 }
             }
         }
@@ -88,7 +88,7 @@ public class MeditationZone : MonoBehaviour
         if (inTransition) return;
         if (other.gameObject.name.Contains("Terrain") || other.gameObject.name.Contains("Plane")) return;
 
-        // CASO A: Vuelve a entrar después de salirse un poquito (Arrepentido)
+        // CASO A: Vuelve a entrar despuï¿½s de salirse un poquito (Arrepentido)
         if (isWaitingForExit)
         {
             CancelExitRequest();
@@ -117,11 +117,11 @@ public class MeditationZone : MonoBehaviour
         }
     }
 
-    // --- LÓGICA DE ESTADOS ---
+    // --- Lï¿½GICA DE ESTADOS ---
 
     void ShowExitWarning()
     {
-        isInside = false; // Técnicamente ya no estamos "dentro" jugando
+        isInside = false; // Tï¿½cnicamente ya no estamos "dentro" jugando
         isWaitingForExit = true;
 
         // 1. Ocultamos la bolita (Pausa visual)
@@ -133,7 +133,7 @@ public class MeditationZone : MonoBehaviour
 
     void CancelExitRequest()
     {
-        Debug.Log("Regresó a la zona. Cancelando salida.");
+        Debug.Log("Regresï¿½ a la zona. Cancelando salida.");
         isWaitingForExit = false;
         isInside = true;
 
@@ -176,13 +176,13 @@ public class MeditationZone : MonoBehaviour
         // 2. RESTAURAMOS EL ESTADO INICIAL (El Reset)
         if (signObj != null) signObj.SetActive(true); // Vuelve el cartel
 
-        // Aseguramos que la bolita esté apagada
+        // Aseguramos que la bolita estï¿½ apagada
         if (breathingScript != null) breathingScript.gameObject.SetActive(false);
 
         // 3. Fade a transparente
         yield return StartCoroutine(FadeToClear());
 
-        // Listo, el jugador está libre y ve el cartel de nuevo
+        // Listo, el jugador estï¿½ libre y ve el cartel de nuevo
         isInside = false;
         inTransition = false;
     }

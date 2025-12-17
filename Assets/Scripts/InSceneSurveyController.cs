@@ -40,6 +40,10 @@ public class InSceneSurveyController : MonoBehaviour
 
     void Start()
     {
+        // Aplicar shader de superposición para evitar oclusión por terreno
+        ApplyOverlayToSelf();
+        ApplyOverlayToCameraCanvas();
+
         // CRÍTICO: Buscar referencias automáticamente si no están asignadas
         AutoAssignReferences();
 
@@ -53,12 +57,12 @@ public class InSceneSurveyController : MonoBehaviour
         if (panelObject != null && !isShowing)
         {
             panelObject.SetActive(false);
-            Debug.Log("[InSceneSurvey] Panel de encuesta iniciado (oculto)");
+            // Debug.Log("[InSceneSurvey] Panel de encuesta iniciado (oculto)");
         }
         else if (surveyCanvas != null && !isShowing)
         {
             surveyCanvas.SetActive(false);
-            Debug.Log("[InSceneSurvey] Encuesta iniciada (oculta)");
+            // Debug.Log("[InSceneSurvey] Encuesta iniciada (oculta)");
         }
 
         // Configurar botón - DESHABILITADO hasta que se respondan ambas preguntas
@@ -69,11 +73,11 @@ public class InSceneSurveyController : MonoBehaviour
             submitButton.onClick.AddListener(OnSubmit);
             listenerAdded = true;
             submitButton.interactable = false;
-            Debug.Log($"[InSceneSurvey] ✓ Botón submit configurado. Listeners: {submitButton.onClick.GetPersistentEventCount()} persistentes + listener dinámico");
+            // Debug.Log($"[InSceneSurvey] ✓ Botón submit configurado. Listeners: {submitButton.onClick.GetPersistentEventCount()} persistentes + listener dinámico");
         }
         else
         {
-            Debug.LogError("[InSceneSurvey] ❌ submitButton es NULL! El botón no funcionará.");
+            // Debug.LogError("[InSceneSurvey] ❌ submitButton es NULL! El botón no funcionará.");
         }
 
         // Agregar listeners a los toggles para habilitar botón cuando se seleccionen ambas respuestas
@@ -113,7 +117,7 @@ public class InSceneSurveyController : MonoBehaviour
         // Re-verificar listener del botón submit cuando se activa
         if (submitButton != null && !listenerAdded)
         {
-            Debug.Log("[InSceneSurvey] OnEnable: Re-agregando listener al botón submit");
+            // Debug.Log("[InSceneSurvey] OnEnable: Re-agregando listener al botón submit");
             submitButton.onClick.RemoveAllListeners();
             submitButton.onClick.AddListener(OnSubmit);
             listenerAdded = true;
@@ -132,7 +136,7 @@ public class InSceneSurveyController : MonoBehaviour
             if (panelTransform != null)
             {
                 panelObject = panelTransform.gameObject;
-                Debug.Log("[InSceneSurvey] Panel encontrado automáticamente");
+                // Debug.Log("[InSceneSurvey] Panel encontrado automáticamente");
             }
         }
 
@@ -166,7 +170,7 @@ public class InSceneSurveyController : MonoBehaviour
                 if (foundToggles.Length > 0)
                 {
                     likertToggles = foundToggles;
-                    Debug.Log($"[InSceneSurvey] ✓ {foundToggles.Length} toggles Likert asignados automáticamente");
+                    // Debug.Log($"[InSceneSurvey] ✓ {foundToggles.Length} toggles Likert asignados automáticamente");
                 }
             }
         }
@@ -185,7 +189,7 @@ public class InSceneSurveyController : MonoBehaviour
                     if (yesTransform != null)
                     {
                         toggleYes = yesTransform.GetComponent<Toggle>();
-                        Debug.Log("[InSceneSurvey] ✓ ToggleYes asignado automáticamente");
+                        // Debug.Log("[InSceneSurvey] ✓ ToggleYes asignado automáticamente");
                     }
                 }
                 
@@ -195,7 +199,7 @@ public class InSceneSurveyController : MonoBehaviour
                     if (noTransform != null)
                     {
                         toggleNo = noTransform.GetComponent<Toggle>();
-                        Debug.Log("[InSceneSurvey] ✓ ToggleNo asignado automáticamente");
+                        // Debug.Log("[InSceneSurvey] ✓ ToggleNo asignado automáticamente");
                     }
                 }
             }
@@ -208,7 +212,7 @@ public class InSceneSurveyController : MonoBehaviour
             if (submitTransform != null)
             {
                 submitButton = submitTransform.GetComponent<Button>();
-                Debug.Log("[InSceneSurvey] ✓ SubmitButton asignado automáticamente");
+                // Debug.Log("[InSceneSurvey] ✓ SubmitButton asignado automáticamente");
             }
         }
 
@@ -268,7 +272,7 @@ public class InSceneSurveyController : MonoBehaviour
                 }
 
                 canvas.gameObject.AddComponent<TrackedDeviceGraphicRaycaster>();
-                Debug.Log($"[InSceneSurvey] TrackedDeviceGraphicRaycaster agregado al Canvas '{canvas.name}' para soporte VR.");
+                // Debug.Log($"[InSceneSurvey] TrackedDeviceGraphicRaycaster agregado al Canvas '{canvas.name}' para soporte VR.");
             }
         }
     }
@@ -292,7 +296,7 @@ public class InSceneSurveyController : MonoBehaviour
                 if (animator == null)
                 {
                     needsRebuild = true;
-                    Debug.Log("[InSceneSurvey] ⚠ UI antigua detectada, reconstruyendo con nuevas animaciones...");
+                    // Debug.Log("[InSceneSurvey] ⚠ UI antigua detectada, reconstruyendo con nuevas animaciones...");
                 }
             }
         }
@@ -302,20 +306,20 @@ public class InSceneSurveyController : MonoBehaviour
             SurveyUIBuilder builder = GetComponent<SurveyUIBuilder>();
             if (builder != null)
             {
-                Debug.Log("[InSceneSurvey] Reconstruyendo UI con SurveyToggleAnimator...");
+                // Debug.Log("[InSceneSurvey] Reconstruyendo UI con SurveyToggleAnimator...");
                 builder.LoadSprites();
                 builder.BuildSurveyUI();
                 uiRebuilt = true;
-                Debug.Log("[InSceneSurvey] ✓ UI reconstruida exitosamente con animaciones");
+                // Debug.Log("[InSceneSurvey] ✓ UI reconstruida exitosamente con animaciones");
             }
             else
             {
-                Debug.LogWarning("[InSceneSurvey] No se encontró SurveyUIBuilder para reconstruir UI");
+                // Debug.LogWarning("[InSceneSurvey] No se encontró SurveyUIBuilder para reconstruir UI");
             }
         }
         else
         {
-            Debug.Log("[InSceneSurvey] UI ya tiene componentes de animación, no necesita reconstrucción");
+            // Debug.Log("[InSceneSurvey] UI ya tiene componentes de animación, no necesita reconstrucción");
         }
     }
 
@@ -323,17 +327,17 @@ public class InSceneSurveyController : MonoBehaviour
     {
         if (likertToggles == null || likertToggles.Length == 0)
         {
-            Debug.LogWarning("[InSceneSurvey] No se asignaron toggles Likert!");
+            // Debug.LogWarning("[InSceneSurvey] No se asignaron toggles Likert!");
         }
         
         if (toggleYes == null || toggleNo == null)
         {
-            Debug.LogWarning("[InSceneSurvey] No se asignaron toggles Yes/No!");
+            // Debug.LogWarning("[InSceneSurvey] No se asignaron toggles Yes/No!");
         }
         
         if (submitButton == null)
         {
-            Debug.LogWarning("[InSceneSurvey] No se asignó el botón Submit!");
+            // Debug.LogWarning("[InSceneSurvey] No se asignó el botón Submit!");
         }
     }
 
@@ -390,7 +394,7 @@ public class InSceneSurveyController : MonoBehaviour
             
             if (shouldEnable)
             {
-                Debug.Log("[InSceneSurvey] ✓ Ambas preguntas respondidas, botón habilitado");
+                // Debug.Log("[InSceneSurvey] ✓ Ambas preguntas respondidas, botón habilitado");
             }
         }
     }
@@ -406,12 +410,12 @@ public class InSceneSurveyController : MonoBehaviour
         if (panelObject != null)
         {
             panelObject.SetActive(true);
-            Debug.Log("[InSceneSurvey] Panel de encuesta mostrado.");
+            // Debug.Log("[InSceneSurvey] Panel de encuesta mostrado.");
         }
         else if (surveyCanvas != null)
         {
             surveyCanvas.SetActive(true);
-            Debug.Log("[InSceneSurvey] Encuesta mostrada.");
+            // Debug.Log("[InSceneSurvey] Encuesta mostrada.");
         }
         
         // CRÍTICO: Re-registrar el listener del botón Submit
@@ -427,7 +431,7 @@ public class InSceneSurveyController : MonoBehaviour
     {
         if (surveyCanvas == null)
         {
-            Debug.LogError("[InSceneSurvey] surveyCanvas es null!");
+            // Debug.LogError("[InSceneSurvey] surveyCanvas es null!");
             return;
         }
 
@@ -456,19 +460,19 @@ public class InSceneSurveyController : MonoBehaviour
             canvasTransform.LookAt(mainCamera.transform.position);
             canvasTransform.Rotate(0, 180, 0);
             
-            Debug.Log($"[InSceneSurvey] ✓ Encuesta posicionada en {position}");
+            // Debug.Log($"[InSceneSurvey] ✓ Encuesta posicionada en {position}");
         }
 
         // Mostrar el Panel si existe, sino activar el Canvas
         if (panelObject != null)
         {
             panelObject.SetActive(true);
-            Debug.Log("[InSceneSurvey] ✓ Panel de encuesta activado");
+            // Debug.Log("[InSceneSurvey] ✓ Panel de encuesta activado");
         }
         else
         {
             surveyCanvas.SetActive(true);
-            Debug.Log("[InSceneSurvey] ✓ Canvas de encuesta activado");
+            // Debug.Log("[InSceneSurvey] ✓ Canvas de encuesta activado");
         }
         
         // CRÍTICO: Re-registrar el listener del botón Submit después de activar el Panel
@@ -487,17 +491,17 @@ public class InSceneSurveyController : MonoBehaviour
             // Remover listeners duplicados y agregar uno nuevo
             submitButton.onClick.RemoveListener(OnSubmit);
             submitButton.onClick.AddListener(OnSubmit);
-            Debug.Log("[InSceneSurvey] ✓ Listener de botón Submit registrado/renovado");
+            // Debug.Log("[InSceneSurvey] ✓ Listener de botón Submit registrado/renovado");
         }
         else
         {
-            Debug.LogError("[InSceneSurvey] ❌ submitButton es NULL - no se puede registrar listener");
+            // Debug.LogError("[InSceneSurvey] ❌ submitButton es NULL - no se puede registrar listener");
             // Intentar buscar el botón de nuevo
             AutoAssignReferences();
             if (submitButton != null)
             {
                 submitButton.onClick.AddListener(OnSubmit);
-                Debug.Log("[InSceneSurvey] ✓ submitButton encontrado y listener registrado");
+                // Debug.Log("[InSceneSurvey] ✓ submitButton encontrado y listener registrado");
             }
         }
     }
@@ -512,12 +516,12 @@ public class InSceneSurveyController : MonoBehaviour
         if (panelObject != null)
         {
             panelObject.SetActive(false);
-            Debug.Log("[InSceneSurvey] Panel de encuesta ocultado.");
+            // Debug.Log("[InSceneSurvey] Panel de encuesta ocultado.");
         }
         else if (surveyCanvas != null)
         {
             surveyCanvas.SetActive(false);
-            Debug.Log("[InSceneSurvey] Encuesta ocultada.");
+            // Debug.Log("[InSceneSurvey] Encuesta ocultada.");
         }
     }
 
@@ -555,7 +559,7 @@ public class InSceneSurveyController : MonoBehaviour
 
     void OnSubmit()
     {
-        Debug.Log("[InSceneSurvey] ========== BOTÓN SUBMIT PRESIONADO ==========");
+        // Debug.Log("[InSceneSurvey] ========== BOTÓN SUBMIT PRESIONADO ==========");
         
         // Obtener respuesta Likert
         selectedLikert = 0;
@@ -566,7 +570,7 @@ public class InSceneSurveyController : MonoBehaviour
                 if (likertToggles[i] != null && likertToggles[i].isOn)
                 {
                     selectedLikert = i + 1;
-                    Debug.Log($"[InSceneSurvey] Toggle Likert {i+1} seleccionado");
+                    // Debug.Log($"[InSceneSurvey] Toggle Likert {i+1} seleccionado");
                     break;
                 }
             }
@@ -580,12 +584,12 @@ public class InSceneSurveyController : MonoBehaviour
         else 
             selectedRepeat = "";
 
-        Debug.Log($"[InSceneSurvey] Datos capturados - Likert: {selectedLikert}, Repetir: {selectedRepeat}");
+        // Debug.Log($"[InSceneSurvey] Datos capturados - Likert: {selectedLikert}, Repetir: {selectedRepeat}");
 
         // Validar que se completaron ambas preguntas
         if (selectedLikert == 0 || string.IsNullOrEmpty(selectedRepeat))
         {
-            Debug.LogWarning("[InSceneSurvey] ⚠ Validación fallida - faltan respuestas");
+            // Debug.LogWarning("[InSceneSurvey] ⚠ Validación fallida - faltan respuestas");
             if (feedbackText != null)
             {
                 feedbackText.text = "Por favor, completa todas las preguntas antes de enviar.";
@@ -597,7 +601,7 @@ public class InSceneSurveyController : MonoBehaviour
         // Guardar datos en CSV
         if (SessionManager.Instance != null)
         {
-            Debug.Log("[InSceneSurvey] SessionManager encontrado, intentando guardar...");
+            // Debug.Log("[InSceneSurvey] SessionManager encontrado, intentando guardar...");
             SessionManager.Instance.SaveSurveyData(selectedLikert, selectedRepeat);
             
             if (feedbackText != null)
@@ -606,11 +610,11 @@ public class InSceneSurveyController : MonoBehaviour
                 feedbackText.color = new Color(0.2f, 0.8f, 0.3f, 1f); // Verde brillante
             }
 
-            Debug.Log($"[InSceneSurvey] ✓ Encuesta guardada exitosamente en CSV - Likert: {selectedLikert}, Repetir: {selectedRepeat}");
+            // Debug.Log($"[InSceneSurvey] ✓ Encuesta guardada exitosamente en CSV - Likert: {selectedLikert}, Repetir: {selectedRepeat}");
         }
         else
         {
-            Debug.LogError("[InSceneSurvey] ❌ SessionManager.Instance es NULL!");
+            // Debug.LogError("[InSceneSurvey] ❌ SessionManager.Instance es NULL!");
             
             if (feedbackText != null)
             {
@@ -637,5 +641,63 @@ public class InSceneSurveyController : MonoBehaviour
     public bool IsSurveyCompleted()
     {
         return surveyCompleted;
+    }
+
+    // --- UI Overlay Fix ---
+    private void ApplyOverlayToSelf()
+    {
+        ApplyOverlayToGameObject(gameObject);
+    }
+
+    private void ApplyOverlayToCameraCanvas()
+    {
+        GameObject camCanvas = GameObject.Find("CameraCanvas");
+        if (camCanvas != null)
+        {
+            ApplyOverlayToGameObject(camCanvas);
+            
+            // También ajustar el Plane Distance si es Screen Space - Camera
+            Canvas c = camCanvas.GetComponent<Canvas>();
+            if (c != null && c.renderMode == RenderMode.ScreenSpaceCamera)
+            {
+                c.planeDistance = 0.1f; // Acercar para evitar clipping
+            }
+        }
+    }
+
+    private void ApplyOverlayToGameObject(GameObject go)
+    {
+        Shader overlayShader = Shader.Find("Custom/UIOverlay");
+        if (overlayShader == null) overlayShader = Resources.Load<Shader>("Shaders/UIOverlay");
+        
+        if (overlayShader != null)
+        {
+            Material overlayMat = new Material(overlayShader);
+            overlayMat.name = "UIOverlay_Mat_" + go.name;
+            
+            Graphic[] graphics = go.GetComponentsInChildren<Graphic>(true);
+            foreach(var g in graphics) 
+            {
+                // No reemplazar si ya es un material de fuente TMP especial, a menos que sea necesario
+                if (g is TMP_Text) continue; // TMP suele necesitar su propio shader
+                
+                g.material = overlayMat;
+            }
+            
+            // Para TMP, intentar usar el shader de overlay si existe
+            TMP_Text[] tmps = go.GetComponentsInChildren<TMP_Text>(true);
+            foreach(var t in tmps)
+            {
+                if (t.fontSharedMaterial != null)
+                {
+                    // Intentar forzar ZTest Always en el material existente si es posible
+                    // O crear una instancia y cambiar ZTest
+                    Material newMat = new Material(t.fontSharedMaterial);
+                    newMat.SetInt("unity_GUIZTestMode", (int)UnityEngine.Rendering.CompareFunction.Always);
+                    newMat.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.Always);
+                    t.fontSharedMaterial = newMat;
+                }
+            }
+        }
     }
 }

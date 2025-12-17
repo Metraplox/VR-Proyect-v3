@@ -70,7 +70,7 @@ public class VRPauseMenuController : MonoBehaviour
             pauseMenuCanvas.SetActive(false);
         }
 
-        Debug.Log("[VRPauseMenu] Inicializado correctamente.");
+        // Debug.Log("[VRPauseMenu] Inicializado correctamente.");
     }
 
     void OnEnable()
@@ -102,14 +102,14 @@ public class VRPauseMenuController : MonoBehaviour
         {
             GameObject esObj = new GameObject("EventSystem");
             eventSystem = esObj.AddComponent<EventSystem>();
-            Debug.Log("[VRPauseMenu] EventSystem creado.");
+            // Debug.Log("[VRPauseMenu] EventSystem creado.");
         }
 
         // PASO 1: Remover InputSystemUIInputModule si existe
         InputSystemUIInputModule inputSystemModule = eventSystem.GetComponent<InputSystemUIInputModule>();
         if (inputSystemModule != null)
         {
-            Debug.Log("[VRPauseMenu] Removiendo InputSystemUIInputModule...");
+            // Debug.Log("[VRPauseMenu] Removiendo InputSystemUIInputModule...");
             DestroyImmediate(inputSystemModule);
         }
 
@@ -117,7 +117,7 @@ public class VRPauseMenuController : MonoBehaviour
         StandaloneInputModule standaloneModule = eventSystem.GetComponent<StandaloneInputModule>();
         if (standaloneModule != null)
         {
-            Debug.Log("[VRPauseMenu] Removiendo StandaloneInputModule...");
+            // Debug.Log("[VRPauseMenu] Removiendo StandaloneInputModule...");
             DestroyImmediate(standaloneModule);
         }
 
@@ -126,7 +126,7 @@ public class VRPauseMenuController : MonoBehaviour
         if (xrModule == null)
         {
             xrModule = eventSystem.gameObject.AddComponent<XRUIInputModule>();
-            Debug.Log("[VRPauseMenu] XRUIInputModule agregado.");
+            // Debug.Log("[VRPauseMenu] XRUIInputModule agregado.");
         }
 
         // Configurar XRUIInputModule igual que MainMenu
@@ -134,7 +134,7 @@ public class VRPauseMenuController : MonoBehaviour
         xrModule.enableMouseInput = true;
         xrModule.enableTouchInput = true;
 
-        Debug.Log("[VRPauseMenu] EventSystem configurado con XRUIInputModule.");
+        // Debug.Log("[VRPauseMenu] EventSystem configurado con XRUIInputModule.");
     }
 
     private void OnMenuButtonPressed(InputAction.CallbackContext context)
@@ -176,7 +176,7 @@ public class VRPauseMenuController : MonoBehaviour
         // Crear contenido del menú
         CreateMenuContent(pauseMenuCanvas.transform);
 
-        Debug.Log("[VRPauseMenu] Canvas creado con configuración idéntica a MainMenu.");
+        // Debug.Log("[VRPauseMenu] Canvas creado con configuración idéntica a MainMenu.");
     }
 
     /// <summary>
@@ -316,7 +316,7 @@ public class VRPauseMenuController : MonoBehaviour
 
         // Agregar listener
         btn.onClick.AddListener(onClick);
-        btn.onClick.AddListener(() => Debug.Log($"[VRPauseMenu] Botón '{name}' presionado."));
+        // btn.onClick.AddListener(() => Debug.Log($"[VRPauseMenu] Botón '{name}' presionado."));
 
         // Texto del botón con sombra suave
         GameObject textObj = CreateUIElement("Text", buttonObj.transform);
@@ -356,7 +356,7 @@ public class VRPauseMenuController : MonoBehaviour
             HideMenu();
         }
 
-        Debug.Log(isPaused ? "[VRPauseMenu] Juego pausado." : "[VRPauseMenu] Juego reanudado.");
+        // Debug.Log(isPaused ? "[VRPauseMenu] Juego pausado." : "[VRPauseMenu] Juego reanudado.");
     }
 
     private void ShowMenu()
@@ -398,7 +398,7 @@ public class VRPauseMenuController : MonoBehaviour
 
     private void OnExitClicked()
     {
-        Debug.Log("[VRPauseMenu] Botón Salir presionado.");
+        // Debug.Log("[VRPauseMenu] Botón Salir presionado.");
         
         // Ocultar menú de pausa
         HideMenu();
@@ -410,8 +410,8 @@ public class VRPauseMenuController : MonoBehaviour
         // Validar que existe el surveyController
         if (surveyController == null)
         {
-            Debug.LogError("[VRPauseMenu] ❌ surveyController es NULL! Asegúrate de asignarlo en el Inspector.");
-            Debug.LogWarning("[VRPauseMenu] Saliendo directamente al menú principal sin encuesta.");
+            // Debug.LogError("[VRPauseMenu] ❌ surveyController es NULL! Asegúrate de asignarlo en el Inspector.");
+            // Debug.LogWarning("[VRPauseMenu] Saliendo directamente al menú principal sin encuesta.");
             ExitToMainMenu();
             return;
         }
@@ -419,7 +419,7 @@ public class VRPauseMenuController : MonoBehaviour
         // Verificar que el surveyController está activo
         if (!surveyController.gameObject.activeInHierarchy)
         {
-            Debug.LogWarning("[VRPauseMenu] El GameObject de surveyController está desactivado, activándolo...");
+            // Debug.LogWarning("[VRPauseMenu] El GameObject de surveyController está desactivado, activándolo...");
             surveyController.gameObject.SetActive(true);
         }
 
@@ -427,14 +427,14 @@ public class VRPauseMenuController : MonoBehaviour
         showingSurvey = true;
         
         // Pasar referencia de la cámara para posicionar la encuesta
-        Debug.Log($"[VRPauseMenu] Mostrando encuesta. Cámara: {(mainCamera != null ? mainCamera.name : "NULL")}");
+        // Debug.Log($"[VRPauseMenu] Mostrando encuesta. Cámara: {(mainCamera != null ? mainCamera.name : "NULL")}");
         surveyController.ShowSurveyInFrontOfCamera(mainCamera);
         
         // Suscribirse al evento de completado para salir después
         surveyController.onSurveyCompleted.RemoveListener(OnSurveyCompletedAndExit); // Evitar duplicados
         surveyController.onSurveyCompleted.AddListener(OnSurveyCompletedAndExit);
         
-        Debug.Log("[VRPauseMenu] ✓ Encuesta mostrada. Usuario puede moverse libremente.");
+        // Debug.Log("[VRPauseMenu] ✓ Encuesta mostrada. Usuario puede moverse libremente.");
     }
 
     /// <summary>
@@ -442,7 +442,7 @@ public class VRPauseMenuController : MonoBehaviour
     /// </summary>
     private void OnSurveyCompletedAndExit()
     {
-        Debug.Log("[VRPauseMenu] Encuesta completada, saliendo al menú principal.");
+        // Debug.Log("[VRPauseMenu] Encuesta completada, saliendo al menú principal.");
         
         // Desuscribirse del evento
         if (surveyController != null)

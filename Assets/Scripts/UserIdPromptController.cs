@@ -28,13 +28,15 @@ public class UserIdPromptController : MonoBehaviour
         targetSceneName = MainMenuController.sceneToLoadAfterUserIdPrompt;
         if (string.IsNullOrEmpty(targetSceneName))
         {
-            errorMessageText.text = "Error: No scene specified to load.";
-            confirmButton.interactable = false;
-            generateIdButton.interactable = false;
-            if (backButton != null) backButton.interactable = false;
-            Debug.LogError("UserIdPromptController does not know which scene to load next. Returning to MainMenu.");
-            SceneManager.LoadScene("MainMenu");
-            return;
+            Debug.LogWarning("UserIdPromptController: No target scene defined (Direct Play?). Defaulting to 'MainMenu_Principal'.");
+            targetSceneName = "MainMenu_Principal";
+            
+            // Si estamos en el editor, no bloqueamos la UI para permitir pruebas
+            if (!Application.isEditor)
+            {
+                // En build, si algo falla gravemente, volvemos al menú principal
+                // Pero aquí solo estamos asignando un default, así que permitimos continuar
+            }
         }
 
         confirmButton.onClick.AddListener(OnConfirmUserId);
@@ -45,10 +47,18 @@ public class UserIdPromptController : MonoBehaviour
             backButton.onClick.AddListener(ReturnToMainMenu);
         }
         
+        // Intentar encontrar el teclado VR si no está asignado
+        if (vrKeyboard == null)
+        {
+            vrKeyboard = FindObjectOfType<VRKeyboard>();
+        }
+
         // Configurar el teclado VR si está presente
         if (vrKeyboard != null)
         {
             vrKeyboard.targetInputField = userIdInputField;
+            // Remover listeners previos para evitar duplicados
+            vrKeyboard.onSubmit.RemoveListener(OnVRKeyboardSubmit);
             vrKeyboard.onSubmit.AddListener(OnVRKeyboardSubmit);
         }
 
@@ -101,12 +111,19 @@ public class UserIdPromptController : MonoBehaviour
     {
         string newId = SessionManager.Instance.GenerateRandomUserId();
         userIdInputField.text = newId;
+        
+        // Actualizar el teclado VR si existe para mantener sincronía
+        if (vrKeyboard != null)
+        {
+            vrKeyboard.SetText(newId);
+        }
+        
         errorMessageText.text = "A new code has been generated.";
     }
 
     public void ReturnToMainMenu()
     {
-        LoadSceneWithTransition("MainMenu");
+        LoadSceneWithTransition("MainMenu_Principal");
     }
     
     /// <summary>

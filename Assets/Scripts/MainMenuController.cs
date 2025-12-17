@@ -24,7 +24,7 @@ public class MainMenuController : MonoBehaviour
 
     public void LoadCoquimboAyer()
     {
-        sceneToLoadAfterUserIdPrompt = "MainMenu";
+        sceneToLoadAfterUserIdPrompt = "MainMenu"; // Corregido: Ir al menú de selección de nivel
         LoadSceneWithTransition("UserIdPrompt"); // Load the user ID prompt scene
     }
 
@@ -36,7 +36,10 @@ public class MainMenuController : MonoBehaviour
 
     public void QuitGame()
     {
-        Application.Quit();
         Debug.Log("Game exited.");
+        Application.Quit();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
     }
 }

@@ -34,7 +34,7 @@ public class SessionDirector : MonoBehaviour
         for (int i = 0; i < vueltas.Count; i++)
         {
             LoopContent vueltaActual = vueltas[i];
-            Debug.Log($"Iniciando {vueltaActual.nombreVuelta}");
+            // Debug.Log($"Iniciando {vueltaActual.nombreVuelta}");
 
             // A) CONFIGURAR ENTORNOS
             // 1. Cambiar Música
@@ -63,7 +63,7 @@ public class SessionDirector : MonoBehaviour
 
     IEnumerator RutinaPausa()
     {
-        Debug.Log("Iniciando Pausa...");
+        // Debug.Log("Iniciando Pausa...");
         
         // Oscurecer música suavemente (opcional) o pausarla
         if(musicaSource) musicaSource.Pause();
@@ -96,6 +96,6 @@ public class SessionDirector : MonoBehaviour
     {
         if(musicaSource) musicaSource.Stop();
         if(canvasLikertFinal) canvasLikertFinal.SetActive(true);
-        Debug.Log("Experiencia completada.");
+        // Debug.Log("Experiencia completada.");
     }
 }

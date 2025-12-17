@@ -794,9 +794,10 @@ public class TrainVideoManager : MonoBehaviour
     }
 
     // ==========================================================
-    // DEBUG EN PANTALLA
+    // DEBUG EN PANTALLA - DESACTIVADO PARA VERSIÓN CLIENTE
     // ==========================================================
 
+    /*
     void OnGUI()
     {
         GUIStyle style = new GUIStyle(GUI.skin.label);
@@ -851,6 +852,7 @@ public class TrainVideoManager : MonoBehaviour
             }
         }
     }
+    */
 
     // ==========================================================
     // MÉTODOS PÚBLICOS PARA CONTROL DE AUDIO

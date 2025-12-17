@@ -16,12 +16,21 @@ public class VRKeyboardSpawner : MonoBehaviour
     public Color normalColor = new Color(0.2f, 0.2f, 0.2f, 0.9f);
     public Color hoverColor = new Color(0.3f, 0.3f, 0.3f, 1f);
     public Color pressedColor = new Color(0.15f, 0.15f, 0.15f, 1f);
+
+    [Header("Ajustes de Posición y Escala")]
+    [Tooltip("Escala global del teclado (1 = escala estándar VR 0.001)")]
+    public float keyboardScale = 1.0f;
+    [Tooltip("Desplazamiento en Z para acercarlo (negativo suele ser hacia la cámara en Canvas World Space)")]
+    public float zOffset = -50f;
     
     private VRKeyboard keyboard;
     private GameObject keyboardPanel;
     
     void Start()
     {
+        // Safety check: asegurar valores válidos
+        if (keyboardScale <= 0.0001f) keyboardScale = 1.0f;
+        
         // Solo generar en Play Mode si no existe ya
         if (transform.Find("VRKeyboard_Panel") == null)
         {
@@ -32,6 +41,11 @@ public class VRKeyboardSpawner : MonoBehaviour
     [ContextMenu("Generate Keyboard Now")]
     public void GenerateKeyboard()
     {
+        if (targetInputField == null)
+        {
+            Debug.LogError("VRKeyboardSpawner: Target Input Field is not assigned in Inspector!");
+        }
+
         // Resetear transform del contenedor para asegurar visibilidad
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
@@ -51,13 +65,36 @@ public class VRKeyboardSpawner : MonoBehaviour
         keyboardPanel = new GameObject("VRKeyboard_Panel");
         keyboardPanel.transform.SetParent(transform, false);
         
-        // Asegurar escala 1,1,1
-        keyboardPanel.transform.localScale = Vector3.one;
+        // Aplicar escala VR estándar (0.001) multiplicada por la escala personalizada
+        keyboardPanel.transform.localScale = Vector3.one * 0.001f * keyboardScale;
         keyboardPanel.transform.localRotation = Quaternion.identity;
         
         RectTransform panelRect = keyboardPanel.AddComponent<RectTransform>();
-        panelRect.anchoredPosition = new Vector2(0, -200);
+        // Usar anchoredPosition3D para aplicar el offset en Z
+        panelRect.anchoredPosition3D = new Vector3(0, -200, zOffset);
         panelRect.sizeDelta = new Vector2(900, 500); // Tamaño más razonable
+        
+        // IMPORTANTE: Añadir Canvas para poder controlar sorting order
+        Canvas keyboardCanvas = keyboardPanel.AddComponent<Canvas>();
+        keyboardCanvas.renderMode = RenderMode.WorldSpace; // Asegurar World Space para VR
+        if (Camera.main != null) keyboardCanvas.worldCamera = Camera.main; // Asignar cámara principal
+        keyboardCanvas.overrideSorting = true;
+        keyboardCanvas.sortingOrder = 100; // Asegurar que aparezca delante de otros canvas
+        
+        // Añadir GraphicRaycaster para interacción
+        // FIX: Usar TrackedDeviceGraphicRaycaster para soporte VR completo
+        try 
+        {
+            // Intentamos añadir el componente específico de XR Interaction Toolkit
+            keyboardPanel.AddComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>();
+            Debug.Log("VRKeyboardSpawner: Added TrackedDeviceGraphicRaycaster");
+        }
+        catch
+        {
+            // Fallback por si acaso
+            keyboardPanel.AddComponent<GraphicRaycaster>();
+            Debug.LogWarning("VRKeyboardSpawner: TrackedDeviceGraphicRaycaster not found, using standard GraphicRaycaster");
+        }
         
         // Añadir fondo
         Image panelImage = keyboardPanel.AddComponent<Image>();
@@ -66,6 +103,24 @@ public class VRKeyboardSpawner : MonoBehaviour
         // Añadir el componente VRKeyboard
         keyboard = keyboardPanel.AddComponent<VRKeyboard>();
         keyboard.targetInputField = targetInputField;
+        
+        // Auto-link con UserIdPromptController para asegurar conectividad
+        var controller = FindObjectOfType<UserIdPromptController>();
+        if (controller != null)
+        {
+            if (controller.vrKeyboard == null) 
+            {
+                controller.vrKeyboard = keyboard;
+                Debug.Log("VRKeyboardSpawner: Auto-assigned keyboard to UserIdPromptController.");
+            }
+            
+            // Si no tenemos input field asignado, usar el del controlador
+            if (keyboard.targetInputField == null)
+            {
+                keyboard.targetInputField = controller.userIdInputField;
+                targetInputField = controller.userIdInputField; // Actualizar referencia local
+            }
+        }
         
         // Crear display de texto
         GameObject displayObj = CreateTextDisplay();
@@ -103,6 +158,13 @@ public class VRKeyboardSpawner : MonoBehaviour
         displayText.alignment = TextAlignmentOptions.Center;
         displayText.color = Color.black;
         displayText.fontStyle = FontStyles.Bold;
+        displayText.raycastTarget = false; // No bloquear raycast
+        
+        // Intentar copiar la fuente del InputField objetivo para asegurar que se vea
+        if (targetInputField != null && targetInputField.textComponent != null)
+        {
+            displayText.font = targetInputField.textComponent.font;
+        }
         
         keyboard.displayText = displayText;
         
@@ -191,6 +253,13 @@ public class VRKeyboardSpawner : MonoBehaviour
         buttonText.alignment = TextAlignmentOptions.Center;
         buttonText.color = Color.white;
         buttonText.fontStyle = FontStyles.Bold;
+        buttonText.raycastTarget = false; // CRÍTICO: El texto no debe bloquear el raycast del botón
+        
+        // Copiar fuente también para los botones
+        if (targetInputField != null && targetInputField.textComponent != null)
+        {
+            buttonText.font = targetInputField.textComponent.font;
+        }
     }
     
     void CreateSpecialButton(string label, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction action)
